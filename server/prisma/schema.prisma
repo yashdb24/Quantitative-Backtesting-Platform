@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id         Int              @id @default(autoincrement())
+  username   String           @unique
+  email      String           @unique
+  password   String
+  strategies Strategy[]
+  results    BacktestResult[]
+  createdAt  DateTime         @default(now())
+}
+
+model Strategy {
+  id        Int      @id @default(autoincrement())
+  name      String
+  code      String   // User's custom strategy logic
+  isGlobal  Boolean  @default(false)
+  author    User?    @relation(fields: [authorId], references: [id])
+  authorId  Int?
+  createdAt DateTime @default(now())
+}
+
+model BacktestResult {
+  id              Int      @id @default(autoincrement())
+  ticker          String
+  strategy        String
+  startDate       DateTime
+  endDate         DateTime
+  returnsPercent  Float
+  benchmarkReturn Float
+  numTrades       Int
+  grossProfit     Float
+  netProfit       Float
+  maxDrawdown     Float
+  avgDrawdown     Float
+  sharpeRatio     Float
+  portfolioData   String   // Storing JSON string of portfolio array
+  user            User     @relation(fields: [userId], references: [id])
+  userId          Int
+  createdAt       DateTime @default(now())
+}
